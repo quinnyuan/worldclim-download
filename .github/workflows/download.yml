@@ -1,59 +1,38 @@
-name: Download WorldClim
+name: Test WorldClim Connection
 
 on:
   workflow_dispatch:
 
 jobs:
-
-  download-ssp245:
+  test:
     runs-on: ubuntu-latest
 
     steps:
-      - name: Download SSP245
+      - name: DNS
         run: |
-          wget \
-            --tries=20 \
-            --timeout=60 \
-            --retry-connrefused \
-            -O wc2.1_2.5m_bioc_EC-Earth3-Veg_ssp245_2041-2060.tif \
-            "https://geodata.ucdavis.edu/cmip6/2.5m/EC-Earth3-Veg/ssp245/wc2.1_2.5m_bioc_EC-Earth3-Veg_ssp245_2041-2060.tif"
+          nslookup geodata.ucdavis.edu
 
-      - name: Check SSP245
+      - name: Test HTTPS IPv4
+        continue-on-error: true
         run: |
-          ls -lh wc2.1_2.5m_bioc_EC-Earth3-Veg_ssp245_2041-2060.tif
-          sha256sum wc2.1_2.5m_bioc_EC-Earth3-Veg_ssp245_2041-2060.tif
-          file wc2.1_2.5m_bioc_EC-Earth3-Veg_ssp245_2041-2060.tif
+          curl -4 -I -L \
+            --connect-timeout 15 \
+            --max-time 30 \
+            "https://geodata.ucdavis.edu/cmip6/2.5m/EC-Earth3-Veg/ssp585/"
 
-      - name: Upload SSP245
-        uses: actions/upload-artifact@v4
-        with:
-          name: WorldClim_EC-Earth3-Veg_SSP245_2041-2060
-          path: wc2.1_2.5m_bioc_EC-Earth3-Veg_ssp245_2041-2060.tif
-          compression-level: 0
-
-
-  download-ssp585:
-    runs-on: ubuntu-latest
-
-    steps:
-      - name: Download SSP585
+      - name: Test HTTP IPv4
+        continue-on-error: true
         run: |
-          wget \
-            --tries=20 \
-            --timeout=60 \
-            --retry-connrefused \
-            -O wc2.1_2.5m_bioc_EC-Earth3-Veg_ssp585_2041-2060.tif \
-            "https://geodata.ucdavis.edu/cmip6/2.5m/EC-Earth3-Veg/ssp585/wc2.1_2.5m_bioc_EC-Earth3-Veg_ssp585_2041-2060.tif"
+          curl -4 -I -L \
+            --connect-timeout 15 \
+            --max-time 30 \
+            "http://geodata.ucdavis.edu/cmip6/2.5m/EC-Earth3-Veg/ssp585/"
 
-      - name: Check SSP585
+      - name: Test ports
+        continue-on-error: true
         run: |
-          ls -lh wc2.1_2.5m_bioc_EC-Earth3-Veg_ssp585_2041-2060.tif
-          sha256sum wc2.1_2.5m_bioc_EC-Earth3-Veg_ssp585_2041-2060.tif
-          file wc2.1_2.5m_bioc_EC-Earth3-Veg_ssp585_2041-2060.tif
+          timeout 10 bash -c 'cat < /dev/null > /dev/tcp/geodata.ucdavis.edu/443' \
+            && echo "443 OPEN" || echo "443 TIMEOUT/CLOSED"
 
-      - name: Upload SSP585
-        uses: actions/upload-artifact@v4
-        with:
-          name: WorldClim_EC-Earth3-Veg_SSP585_2041-2060
-          path: wc2.1_2.5m_bioc_EC-Earth3-Veg_ssp585_2041-2060.tif
-          compression-level: 0
+          timeout 10 bash -c 'cat < /dev/null > /dev/tcp/geodata.ucdavis.edu/80' \
+            && echo "80 OPEN" || echo "80 TIMEOUT/CLOSED"
