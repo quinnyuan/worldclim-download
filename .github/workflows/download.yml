@@ -1,0 +1,59 @@
+name: Download WorldClim
+
+on:
+  workflow_dispatch:
+
+jobs:
+
+  download-ssp245:
+    runs-on: ubuntu-latest
+
+    steps:
+      - name: Download SSP245
+        run: |
+          wget \
+            --tries=20 \
+            --timeout=60 \
+            --retry-connrefused \
+            -O wc2.1_2.5m_bioc_EC-Earth3-Veg_ssp245_2041-2060.tif \
+            "https://geodata.ucdavis.edu/cmip6/2.5m/EC-Earth3-Veg/ssp245/wc2.1_2.5m_bioc_EC-Earth3-Veg_ssp245_2041-2060.tif"
+
+      - name: Check SSP245
+        run: |
+          ls -lh wc2.1_2.5m_bioc_EC-Earth3-Veg_ssp245_2041-2060.tif
+          sha256sum wc2.1_2.5m_bioc_EC-Earth3-Veg_ssp245_2041-2060.tif
+          file wc2.1_2.5m_bioc_EC-Earth3-Veg_ssp245_2041-2060.tif
+
+      - name: Upload SSP245
+        uses: actions/upload-artifact@v4
+        with:
+          name: WorldClim_EC-Earth3-Veg_SSP245_2041-2060
+          path: wc2.1_2.5m_bioc_EC-Earth3-Veg_ssp245_2041-2060.tif
+          compression-level: 0
+
+
+  download-ssp585:
+    runs-on: ubuntu-latest
+
+    steps:
+      - name: Download SSP585
+        run: |
+          wget \
+            --tries=20 \
+            --timeout=60 \
+            --retry-connrefused \
+            -O wc2.1_2.5m_bioc_EC-Earth3-Veg_ssp585_2041-2060.tif \
+            "https://geodata.ucdavis.edu/cmip6/2.5m/EC-Earth3-Veg/ssp585/wc2.1_2.5m_bioc_EC-Earth3-Veg_ssp585_2041-2060.tif"
+
+      - name: Check SSP585
+        run: |
+          ls -lh wc2.1_2.5m_bioc_EC-Earth3-Veg_ssp585_2041-2060.tif
+          sha256sum wc2.1_2.5m_bioc_EC-Earth3-Veg_ssp585_2041-2060.tif
+          file wc2.1_2.5m_bioc_EC-Earth3-Veg_ssp585_2041-2060.tif
+
+      - name: Upload SSP585
+        uses: actions/upload-artifact@v4
+        with:
+          name: WorldClim_EC-Earth3-Veg_SSP585_2041-2060
+          path: wc2.1_2.5m_bioc_EC-Earth3-Veg_ssp585_2041-2060.tif
+          compression-level: 0
